@@ -674,8 +674,9 @@ def do_git_fetch_pull(args, item):
         if not args.quiet:
             print(cmd)
         result = subprocess.call(cmd, cwd=project_path)
-        # Check if it worked
-        if result == 0 or commit_exists(project_path, item["revision"]):
+        # Check if it worked. A pull must merge the change, and the commit
+        # object may already be present from an earlier pick that a sync dropped.
+        if result == 0 or (not args.pull and commit_exists(project_path, item["revision"])):
             return
         print("ERROR: git command failed")
 
@@ -692,7 +693,7 @@ def do_git_fetch_pull(args, item):
     if not args.quiet:
         print(cmd)
     result = subprocess.call(cmd, cwd=project_path)
-    if result != 0 and not commit_exists(project_path, item["revision"]):
+    if result != 0 and (args.pull or not commit_exists(project_path, item["revision"])):
         print("ERROR: git command failed")
         sys.exit(result)
 
